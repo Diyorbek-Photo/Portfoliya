@@ -11,8 +11,45 @@ import java.nio.charset.StandardCharsets
 class VinetkaDesignApplication
 
 fun main(args: Array<String>) {
+    logEnvNames()
+    applyAdminPassword()
     applyDatabaseUrl()
     runApplication<VinetkaDesignApplication>(*args)
+}
+
+// Kirillcha harflar lotinchasiga o'xshaydi (А/A, Е/E, Т/T ...) - nomda adashib qolsa ham topamiz
+private val LOOKALIKES = mapOf(
+    'А' to 'A', 'В' to 'B', 'Е' to 'E', 'К' to 'K', 'М' to 'M', 'Н' to 'H', 'О' to 'O',
+    'Р' to 'P', 'С' to 'C', 'Т' to 'T', 'Х' to 'X', 'У' to 'Y',
+    'а' to 'A', 'в' to 'B', 'е' to 'E', 'к' to 'K', 'м' to 'M', 'н' to 'H', 'о' to 'O',
+    'р' to 'P', 'с' to 'C', 'т' to 'T', 'х' to 'X', 'у' to 'Y'
+)
+
+private fun normKey(key: String): String =
+    key.trim().map { LOOKALIKES[it] ?: it }.joinToString("").uppercase().replace(' ', '_').replace('-', '_')
+
+// Avval aniq nom bilan, keyin "o'xshash" nom bilan qidiradi
+private fun findEnv(name: String): Pair<String, String>? {
+    System.getenv(name)?.let { return name to it }
+    return System.getenv().entries.firstOrNull { normKey(it.key) == name }?.let { it.key to it.value }
+}
+
+// Diagnostika: faqat NOMLAR chiqariladi, qiymatlar hech qachon
+private fun logEnvNames() {
+    val system = setOf("PATH", "HOME", "HOSTNAME", "LANG", "TERM", "PWD", "SHLVL", "JAVA_HOME", "JAVA_VERSION", "JAVA_TOOL_OPTIONS", "_")
+    val names = System.getenv().keys.filter { it !in system && !it.startsWith("RENDER") }.sorted()
+    println("Muhit: o'zgaruvchilar nomlari = $names")
+}
+
+private fun applyAdminPassword() {
+    val found = findEnv("ADMIN_PASSWORD")
+    when {
+        found == null -> if (readDotEnv("ADMIN_PASSWORD") == null) println("Admin: XATO - ADMIN_PASSWORD topilmadi")
+        found.first != "ADMIN_PASSWORD" -> {
+            System.setProperty("ADMIN_PASSWORD", found.second)
+            println("Admin: ADMIN_PASSWORD '${found.first}' nomi ostidan olindi (nomda kirillcha harf yoki bo'shliq bor)")
+        }
+    }
 }
 
 // .env faylidan bitta qiymatni o'qiydi (neon init yozgan "..." tirnoqlarni olib tashlaydi)
@@ -32,8 +69,13 @@ private fun readDotEnv(key: String): String? {
 // DATABASE_URL ni Spring tushunadigan jdbc formatiga o'giradi.
 // Avval tizim o'zgaruvchisi, keyin .env qaraladi. Ikkalasida ham bo'lmasa, application.yml ishlaydi.
 private fun applyDatabaseUrl() {
-    val fromEnv = System.getenv("DATABASE_URL")
-    val source = if (fromEnv != null) "muhit o'zgaruvchisi" else ".env"
+    // 1) DATABASE_URL (yoki o'xshash nom), 2) qiymati postgresql:// bo'lgan istalgan o'zgaruvchi, 3) .env
+    val found = findEnv("DATABASE_URL")
+        ?: System.getenv().entries
+            .firstOrNull { e -> normalizeDbUrl(e.value)?.let { it.startsWith("postgres://") || it.startsWith("postgresql://") } == true }
+            ?.let { it.key to it.value }
+    val fromEnv = found?.second
+    val source = if (found != null) "muhit o'zgaruvchisi '${found.first}'" else ".env"
     val raw = normalizeDbUrl(fromEnv ?: readDotEnv("DATABASE_URL"))
     if (raw == null) {
         println("Baza: DATABASE_URL topilmadi, application.yml dagi DB_URL ishlatiladi")
