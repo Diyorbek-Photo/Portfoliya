@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Photo House | Boshqaruv</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --studio: #f5f3f4; --ink: #1c1a1f; --muted: #6a6570; --line: #ddd8dc;
+    --lenta: #c5122f; --lenta-dark: #9d0c24; --bordo: #4a0d1c; --flash: #ffc93c; --blush: #f3dcdc;
+    --ok: #1d7a46;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Onest', system-ui, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.5; background: var(--studio); color: var(--ink); }
+  h1, h2 { font-family: 'Unbounded', 'Arial Black', sans-serif; letter-spacing: -0.02em; line-height: 1.15; }
+  :focus-visible { outline: 3px solid var(--flash); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+  .top { background: var(--bordo); color: #fff; }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 12px; }
+  .top b { font-family: 'Unbounded', sans-serif; font-size: 15px; }
+  .top a, .top button { color: #fff; font: inherit; font-size: 15px; background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .top .right { display: flex; gap: 20px; white-space: nowrap; }
+  @media (max-width: 480px) { .top b { font-size: 12.5px; } .top .right { gap: 14px; } }
+
+  label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 14px; }
+  input[type=text], input[type=password], input[type=url], textarea {
+    width: 100%; font: inherit; color: inherit; background: #fff;
+    border: 1.5px solid var(--line); border-radius: 8px; padding: 12px 14px;
+  }
+  input:focus, textarea:focus { border-color: var(--lenta); outline: none; }
+  textarea { min-height: 130px; resize: vertical; }
+  .field { margin-bottom: 18px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 2px solid transparent; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn-main { background: var(--lenta); color: #fff; }
+  .btn-main:hover { background: var(--lenta-dark); }
+  .btn-line { background: #fff; border-color: var(--ink); color: var(--ink); }
+  .btn-line:hover { background: var(--ink); color: #fff; }
+  .btn-del { background: #fff; border-color: var(--lenta); color: var(--lenta); }
+  .btn-del:hover { background: var(--lenta); color: #fff; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .btn-sm { min-height: 38px; padding: 0 16px; font-size: 14.5px; }
+
+  .msg { margin-bottom: 18px; padding: 12px 14px; border-radius: 8px; font-weight: 500; }
+  .msg.err { background: #fde8ea; color: var(--lenta-dark); }
+  .msg.ok { background: #e3f4ea; color: var(--ok); }
+
+  /* Kirish oynasi */
+  .login { max-width: 400px; margin: 9vh auto 40px; background: #fff; padding: 32px 28px; border-radius: 14px; box-shadow: 0 18px 40px -24px rgba(74,13,28,.5); }
+  .login h1 { font-size: 22px; margin-bottom: 6px; }
+  .login p { color: var(--muted); margin-bottom: 22px; }
+  .login .btn { width: 100%; }
+
+  /* Boshqaruv */
+  .panel { display: grid; grid-template-columns: 380px 1fr; gap: 28px; align-items: start; padding: 32px 0 60px; }
+  @media (max-width: 860px) { .panel { grid-template-columns: 1fr; } }
+  .box { background: #fff; border-radius: 14px; padding: 24px; min-width: 0; }
+  .box h2 { font-size: 18px; margin-bottom: 18px; }
+
+  .pick { display: flex; gap: 14px; align-items: center; }
+  .thumb { width: 84px; height: 105px; flex: none; border-radius: 6px; background: var(--blush) center / cover no-repeat; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12.5px; color: var(--muted); }
+  .thumb.has { color: transparent; }
+  input[type=file] { font: inherit; font-size: 14.5px; min-width: 0; width: 100%; }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+  .list { list-style: none; }
+  .item { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+  .item:first-child { border-top: 0; padding-top: 0; }
+  .item .pic { width: 64px; height: 80px; border-radius: 6px; background: var(--blush) center / cover no-repeat; }
+  .item h3 { font-size: 16.5px; font-weight: 700; overflow-wrap: anywhere; }
+  .item .tg { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .item .tg.none { color: var(--lenta); }
+  .item .acts { display: flex; gap: 8px; }
+  @media (max-width: 520px) { .item { grid-template-columns: 56px 1fr; } .item .acts { grid-column: 1 / -1; } }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <b>Photo House boshqaruvi</b>
+    <div class="right">
+      <a href="/" target="_blank" rel="noopener">Saytni ko'rish</a>
+      <button id="logout" hidden>Chiqish</button>
+    </div>
+  </div>
+</header>
+
+<!-- ====== KIRISH ====== -->
+<form class="login" id="loginBox" hidden>
+  <h1>Kirish</h1>
+  <p>Bu sahifa faqat sayt egasi uchun.</p>
+  <div class="msg err" id="loginErr" hidden></div>
+  <div class="field"><label for="u">Login</label><input type="text" id="u" autocomplete="username" required></div>
+  <div class="field"><label for="p">Parol</label><input type="password" id="p" autocomplete="current-password" required></div>
+  <button class="btn btn-main" id="loginBtn">Kirish</button>
+</form>
+
+<!-- ====== BOSHQARUV ====== -->
+<div class="wrap panel" id="panel" hidden>
+  <form class="box" id="form">
+    <h2 id="formTitle">Yangi vinetka qo'shish</h2>
+    <div class="msg" id="formMsg" hidden></div>
+
+    <div class="field">
+      <label for="name">Nomi</label>
+      <input type="text" id="name" required maxlength="80">
+    </div>
+
+    <div class="field">
+      <label for="desc">Tarkibi <span class="hint">(har bir qatorga bittadan yozing)</span></label>
+      <textarea id="desc" placeholder="Qattiq muqova&#10;10 bet&#10;Studiyada suratga olish"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="tg">Telegramdagi video havolasi</label>
+      <input type="url" id="tg" placeholder="https://t.me/kanal_nomi/15">
+    </div>
+
+    <div class="field">
+      <label for="file">Muqova rasmi</label>
+      <div class="pick">
+        <div class="thumb" id="thumb">Rasm yo'q</div>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp">
+      </div>
+    </div>
+
+    <div class="row-btns">
+      <button class="btn btn-main" id="saveBtn">Saqlash</button>
+      <button type="button" class="btn btn-line" id="cancelBtn" hidden>Bekor qilish</button>
+    </div>
+  </form>
+
+  <div class="box">
+    <h2>Saytdagi vinetkalar</h2>
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="empty" hidden>Hali vinetka qo'shilmagan. Chapdagi formadan birinchisini qo'shing.</p>
+  </div>
+</div>
+
+<script>
+  const API = '/api/vinetkas';
+  const $ = id => document.getElementById(id);
+
+  let token = null;
+  try { token = sessionStorage.getItem('ph_token'); } catch (e) {}
+  let items = [];
+  let editing = null;      // tahrirlanayotgan vinetka (yoki null)
+  let imageUrl = '';       // formadagi joriy rasm manzili
+
+  // ====== UMUMIY SO'ROV ======
+  async function api(url, options = {}) {
+    options.headers = Object.assign({}, options.headers, token ? { Authorization: 'Bearer ' + token } : {});
+    const res = await fetch(url, options);
+    if (res.status === 401 || res.status === 403) {
+      logout('Kirish muddati tugagan. Qaytadan kiring.');
+      throw new Error('auth');
+    }
+    if (!res.ok) throw new Error('Server xatosi: ' + res.status);
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  }
+
+  // ====== KIRISH / CHIQISH ======
+  function show(logged) {
+    $('loginBox').hidden = logged;
+    $('panel').hidden = !logged;
+    $('logout').hidden = !logged;
+  }
+
+  function logout(message) {
+    token = null;
+    try { sessionStorage.removeItem('ph_token'); } catch (e) {}
+    show(false);
+    $('loginErr').hidden = !message;
+    $('loginErr').textContent = message || '';
+  }
+
+  $('loginBox').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('loginBtn').disabled = true;
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: $('u').value.trim(), password: $('p').value })
+      });
+      if (!res.ok) throw new Error();
+      token = (await res.json()).token;
+      try { sessionStorage.setItem('ph_token', token); } catch (e) {}
+      $('p').value = '';
+      $('loginErr').hidden = true;
+      show(true);
+      loadList();
+    } catch (err) {
+      $('loginErr').hidden = false;
+      $('loginErr').textContent = 'Login yoki parol noto\'g\'ri.';
+    } finally {
+      $('loginBtn').disabled = false;
+    }
+  });
+
+  $('logout').addEventListener('click', () => logout());
+
+  // ====== RO'YXAT ======
+  async function loadList() {
+    try {
+      items = await api(API) || [];
+    } catch (e) {
+      if (e.message !== 'auth') note('err', 'Ro\'yxatni yuklab bo\'lmadi. Sahifani yangilang.');
+      return;
+    }
+    const list = $('list');
+    list.innerHTML = '';
+    $('empty').hidden = items.length > 0;
+    items.forEach(v => {
+      const li = document.createElement('li'); li.className = 'item';
+
+      const pic = document.createElement('div'); pic.className = 'pic';
+      if (v.imageUrl) pic.style.backgroundImage = 'url("' + encodeURI(v.imageUrl) + '")';
+
+      const info = document.createElement('div');
+      const h = document.createElement('h3'); h.textContent = v.name;
+      const tg = document.createElement('div'); tg.className = 'tg' + (v.telegramUrl ? '' : ' none');
+      tg.textContent = v.telegramUrl || 'Telegram havolasi kiritilmagan';
+      info.append(h, tg);
+
+      const acts = document.createElement('div'); acts.className = 'acts';
+      const ed = document.createElement('button'); ed.className = 'btn btn-line btn-sm'; ed.textContent = 'Tahrirlash';
+      ed.addEventListener('click', () => startEdit(v));
+      const del = document.createElement('button'); del.className = 'btn btn-del btn-sm'; del.textContent = 'O\'chirish';
+      del.addEventListener('click', () => remove(v));
+      acts.append(ed, del);
+
+      li.append(pic, info, acts);
+      list.appendChild(li);
+    });
+  }
+
+  // ====== FORMA ======
+  function note(type, text) {
+    const m = $('formMsg');
+    m.className = 'msg ' + type; m.textContent = text; m.hidden = false;
+  }
+
+  function setThumb(url) {
+    imageUrl = url || '';
+    const t = $('thumb');
+    t.style.backgroundImage = imageUrl ? 'url("' + encodeURI(imageUrl) + '")' : '';
+    t.classList.toggle('has', !!imageUrl);
+  }
+
+  function resetForm() {
+    editing = null;
+    $('form').reset();
+    setThumb('');
+    $('formTitle').textContent = 'Yangi vinetka qo\'shish';
+    $('cancelBtn').hidden = true;
+  }
+
+  function startEdit(v) {
+    editing = v;
+    $('name').value = v.name || '';
+    $('desc').value = v.description || '';
+    $('tg').value = v.telegramUrl || '';
+    $('file').value = '';
+    setThumb(v.imageUrl);
+    $('formTitle').textContent = 'Tahrirlash: ' + v.name;
+    $('cancelBtn').hidden = false;
+    $('formMsg').hidden = true;
+    $('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('cancelBtn').addEventListener('click', () => { resetForm(); $('formMsg').hidden = true; });
+
+  // Tanlangan rasmni darhol ko'rsatish
+  $('file').addEventListener('change', () => {
+    const f = $('file').files[0];
+    if (!f) return;
+    const t = $('thumb');
+    t.style.backgroundImage = 'url("' + URL.createObjectURL(f) + '")';
+    t.classList.add('has');
+  });
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const tg = $('tg').value.trim();
+    if (tg && !/^https:\/\/t\.me\//.test(tg)) {
+      note('err', 'Telegram havolasi https://t.me/ bilan boshlanishi kerak.');
+      return;
+    }
+    $('saveBtn').disabled = true;
+    try {
+      // 1) Yangi rasm tanlangan bo'lsa, avval uni yuklaymiz
+      const f = $('file').files[0];
+      if (f) {
+        if (f.size > 10 * 1024 * 1024) { note('err', 'Rasm 10 MB dan katta. Kichikroq rasm tanlang.'); return; }
+        const fd = new FormData(); fd.append('file', f);
+        imageUrl = (await api('/api/images', { method: 'POST', body: fd })).url;
+      }
+      // 2) Vinetkaning o'zini saqlaymiz
+      const body = JSON.stringify({
+        name: $('name').value.trim(),
+        description: $('desc').value.trim(),
+        imageUrl: imageUrl || null,
+        telegramUrl: tg || null
+      });
+      const wasEdit = !!editing;
+      await api(wasEdit ? API + '/' + editing.id : API, {
+        method: wasEdit ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body
+      });
+      resetForm();
+      note('ok', wasEdit ? 'O\'zgarishlar saqlandi.' : 'Vinetka qo\'shildi.');
+      loadList();
+    } catch (err) {
+      if (err.message !== 'auth') note('err', 'Saqlab bo\'lmadi. Qayta urinib ko\'ring. (' + err.message + ')');
+    } finally {
+      $('saveBtn').disabled = false;
+    }
+  });
+
+  async function remove(v) {
+    if (!confirm('"' + v.name + '" saytdan o\'chirilsinmi?')) return;
+    try {
+      await api(API + '/' + v.id, { method: 'DELETE' });
+      if (editing && editing.id === v.id) resetForm();
+      note('ok', 'Vinetka o\'chirildi.');
+      loadList();
+    } catch (err) {
+      if (err.message !== 'auth') note('err', 'O\'chirib bo\'lmadi. Qayta urinib ko\'ring.');
+    }
+  }
+
+  // ====== BOSHLASH ======
+  show(!!token);
+  if (token) loadList();
+</script>
+</body>
+</html>
