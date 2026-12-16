@@ -32,3 +32,16 @@ class User(
     @Column(nullable = false)
     var password: String = ""
 )
+
+@Entity
+@Table(name = "images")
+class ImageFile(
+    @Id
+    var name: String = "",
+
+    @Column(nullable = false)
+    var contentType: String = "",
+
+    @Column(nullable = false, columnDefinition = "bytea")
+    var data: ByteArray = ByteArray(0)
+)

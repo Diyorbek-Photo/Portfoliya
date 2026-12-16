@@ -11,11 +11,15 @@ spring:
     hibernate:
       # update: jadvallar saqlanadi, restartda ma'lumotlar o'chmaydi
       ddl-auto: update
-    show-sql: true
+    show-sql: false
   servlet:
     multipart:
       max-file-size: 10MB
       max-request-size: 10MB
+
+server:
+  # hosting PORT ni o'zi beradi, lokalda 8080
+  port: ${PORT:8080}
 
 app:
   admin:
