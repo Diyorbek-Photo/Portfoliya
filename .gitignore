@@ -35,3 +35,4 @@ build/
 ### Maxfiy sozlamalar va yuklangan fayllar ###
 .env
 uploads/
+.neon
